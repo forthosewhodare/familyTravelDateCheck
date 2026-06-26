@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭旅遊日期規劃</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --muted: #718096;
+    --primary: #4f46e5;
+    --primary-light: #eef2ff;
+    --free-all: #22c55e;
+    --free-most: #facc15;
+    --free-some: #f97316;
+    --busy-all: #ef4444;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+
+  .main-layout {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── Members Panel ── */
+  .members-panel {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+
+  .members-panel h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.18s;
+    user-select: none;
+  }
+  .member-item:hover { background: var(--bg); }
+  .member-item.active { border-color: var(--member-color); background: var(--primary-light); }
+
+  .member-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--member-color);
+  }
+
+  .member-name {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 500;
+    outline: none;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    width: 100%;
+    color: var(--text);
+  }
+  .member-name:focus {
+    cursor: text;
+    border-bottom: 1.5px dashed var(--member-color);
+  }
+
+  .member-count {
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .selected-hint {
+    font-size: 0.82rem;
+    color: var(--primary);
+    font-weight: 600;
+    background: var(--primary-light);
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-top: 4px;
+    text-align: center;
+  }
+
+  .clear-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .clear-btn:hover { background: #fff5f5; border-color: #fca5a5; color: #ef4444; }
+
+  /* ── Legend ── */
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* ── Calendar Panel ── */
+  .calendar-panel {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .cal-header h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .nav-btn {
+    background: var(--bg);
+    border: none;
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover { background: var(--primary-light); color: var(--primary); }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .cal-weekdays span {
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+  .cal-weekdays span:first-child { color: #ef4444; }
+  .cal-weekdays span:last-child { color: #3b82f6; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-cell {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+    background: var(--bg);
+    min-width: 0;
+    padding: 2px;
+  }
+  .day-cell:hover { border-color: var(--primary); transform: scale(1.06); z-index: 2; }
+  .day-cell.empty { background: transparent; cursor: default; pointer-events: none; }
+  .day-cell.today { border-color: var(--primary) !important; }
+  .day-cell.sunday .day-num { color: #ef4444; }
+  .day-cell.saturday .day-num { color: #3b82f6; }
+
+  .day-num {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+    z-index: 1;
+  }
+
+  /* availability overlay */
+  .day-cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .day-cell[data-free="4"]::before  { background: var(--free-all);  opacity: 0.18; }
+  .day-cell[data-free="3"]::before  { background: var(--free-most); opacity: 0.22; }
+  .day-cell[data-free="2"]::before  { background: var(--free-some); opacity: 0.22; }
+  .day-cell[data-free="1"]::before  { background: var(--busy-all);  opacity: 0.18; }
+  .day-cell[data-free="0"]::before  { background: var(--busy-all);  opacity: 0.28; }
+
+  /* pip dots for who's busy */
+  .pip-row {
+    display: flex;
+    gap: 3px;
+    margin-top: 3px;
+    z-index: 1;
+  }
+  .pip {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    opacity: 0.5;
+  }
+  .pip.busy { opacity: 1; }
+
+  /* free-all ring */
+  .day-cell[data-free="4"] {
+    box-shadow: 0 0 0 2px var(--free-all) inset;
+  }
+
+  /* ── Bottom summary ── */
+  .summary-panel {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-top: 20px;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .summary-panel h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--free-all);
+  }
+  .free-dates-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .free-tag {
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .no-free { color: var(--muted); font-size: 0.9rem; }
+
+  /* tooltip */
+  .tooltip {
+    position: fixed;
+    background: rgba(26,32,44,0.9);
+    color: white;
+    font-size: 0.78rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+    white-space: nowrap;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>🗓 家庭旅遊日期規劃</h1>
+<p class="subtitle">點選家人 → 在日曆上標記「有事」日期，綠色 = 全員有空！</p>
+
+<div class="main-layout">
+  <!-- Members -->
+  <div class="members-panel">
+    <h2>👨‍👩‍👧‍👦 家庭成員</h2>
+    <div id="memberList"></div>
+    <div class="selected-hint" id="selectedHint">← 請先選擇成員</div>
+    <button class="clear-btn" onclick="clearSelected()">🗑 清除選取成員的標記</button>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--free-all)"></div>全員有空</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--free-most)"></div>3人有空</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--free-some)"></div>2人有空</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--busy-all)"></div>1人以下</div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="calendar-panel">
+    <div class="cal-header">
+      <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+      <h2 id="monthLabel"></h2>
+      <button class="nav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- Free dates summary -->
+<div class="summary-panel">
+  <h2>✅ 全員共同有空日期</h2>
+  <div class="free-dates-list" id="freeDatesList"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const COLORS = ['#f43f5e','#8b5cf6','#0ea5e9','#10b981'];
+const MEMBER_KEYS = ['m0','m1','m2','m3'];
+
+let state = {
+  members: [
+    { name: '爸爸', busy: [] },
+    { name: '媽媽', busy: [] },
+    { name: '哥哥', busy: [] },
+    { name: '妹妹', busy: [] },
+  ],
+  selectedMember: null,
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(), // 0-indexed
+};
+
+function save() {
+  localStorage.setItem('familyTravel', JSON.stringify(state));
+}
+function load() {
+  try {
+    const d = localStorage.getItem('familyTravel');
+    if (d) {
+      const parsed = JSON.parse(d);
+      // merge carefully
+      if (parsed.members) state.members = parsed.members;
+      if (parsed.year) state.year = parsed.year;
+      if (parsed.month !== undefined) state.month = parsed.month;
+    }
+  } catch(e) {}
+}
+
+function dateKey(y, m, d) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+function isBusy(memberIdx, y, m, d) {
+  return state.members[memberIdx].busy.includes(dateKey(y, m, d));
+}
+
+function toggleBusy(memberIdx, y, m, d) {
+  const k = dateKey(y, m, d);
+  const arr = state.members[memberIdx].busy;
+  const idx = arr.indexOf(k);
+  if (idx === -1) arr.push(k);
+  else arr.splice(idx, 1);
+  save();
+}
+
+function freeCount(y, m, d) {
+  // returns how many members are FREE (not busy)
+  return state.members.filter((_, i) => !isBusy(i, y, m, d)).length;
+}
+
+// ── Render Members ──
+function renderMembers() {
+  const el = document.getElementById('memberList');
+  el.innerHTML = '';
+  state.members.forEach((mem, i) => {
+    const busy = mem.busy.filter(k => k.startsWith(`${state.year}-${String(state.month+1).padStart(2,'0')}`)).length;
+    const div = document.createElement('div');
+    div.className = 'member-item' + (state.selectedMember === i ? ' active' : '');
+    div.style.setProperty('--member-color', COLORS[i]);
+    div.innerHTML = `
+      <div class="member-dot"></div>
+      <input class="member-name" value="${mem.name}"
+        title="點兩下編輯名字"
+        readonly
+        ondblclick="this.removeAttribute('readonly');this.focus()"
+        onblur="renameMember(${i}, this.value); this.setAttribute('readonly','')"
+        onkeydown="if(event.key==='Enter'){this.blur()}"
+      />
+      <span class="member-count">${busy > 0 ? busy+'天' : ''}</span>
+    `;
+    div.addEventListener('click', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      selectMember(i);
+    });
+    el.appendChild(div);
+  });
+
+  const hint = document.getElementById('selectedHint');
+  if (state.selectedMember !== null) {
+    const m = state.members[state.selectedMember];
+    hint.textContent = `正在標記：${m.name}`;
+    hint.style.background = COLORS[state.selectedMember] + '22';
+    hint.style.color = COLORS[state.selectedMember];
+  } else {
+    hint.textContent = '← 請先選擇成員';
+    hint.style.background = '';
+    hint.style.color = '';
+  }
+}
+
+function selectMember(i) {
+  state.selectedMember = (state.selectedMember === i) ? null : i;
+  renderMembers();
+}
+
+function renameMember(i, name) {
+  state.members[i].name = name.trim() || `成員${i+1}`;
+  save();
+  renderMembers();
+}
+
+function clearSelected() {
+  if (state.selectedMember === null) return alert('請先選擇要清除的成員');
+  const name = state.members[state.selectedMember].name;
+  if (!confirm(`確定清除「${name}」本月所有標記？`)) return;
+  const prefix = `${state.year}-${String(state.month+1).padStart(2,'0')}`;
+  state.members[state.selectedMember].busy =
+    state.members[state.selectedMember].busy.filter(k => !k.startsWith(prefix));
+  save();
+  renderAll();
+}
+
+// ── Render Calendar ──
+function renderCalendar() {
+  const { year, month } = state;
+  document.getElementById('monthLabel').textContent = `${year} 年 ${month+1} 月`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+
+  // empty cells
+  for (let i = 0; i < firstDay; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'day-cell empty';
+    grid.appendChild(blank);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dayOfWeek = new Date(year, month, d).getDay();
+    const free = freeCount(year, month, d);
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    if (dayOfWeek === 0) cell.classList.add('sunday');
+    if (dayOfWeek === 6) cell.classList.add('saturday');
+    if (isCurrentMonth && today.getDate() === d) cell.classList.add('today');
+    cell.dataset.free = free;
+
+    const numEl = document.createElement('div');
+    numEl.className = 'day-num';
+    numEl.textContent = d;
+    cell.appendChild(numEl);
+
+    // pip row
+    const pipRow = document.createElement('div');
+    pipRow.className = 'pip-row';
+    state.members.forEach((_, i) => {
+      const pip = document.createElement('div');
+      pip.className = 'pip' + (isBusy(i, year, month, d) ? ' busy' : '');
+      pip.style.background = COLORS[i];
+      pipRow.appendChild(pip);
+    });
+    cell.appendChild(pipRow);
+
+    cell.addEventListener('click', () => handleDayClick(d, cell));
+    cell.addEventListener('mouseenter', (e) => showTooltip(e, d));
+    cell.addEventListener('mouseleave', hideTooltip);
+
+    grid.appendChild(cell);
+  }
+}
+
+function handleDayClick(d, cell) {
+  if (state.selectedMember === null) {
+    alert('請先在左側選擇要標記的家人 👈');
+    return;
+  }
+  toggleBusy(state.selectedMember, state.year, state.month, d);
+  renderAll();
+}
+
+function showTooltip(e, d) {
+  const { year, month } = state;
+  const tt = document.getElementById('tooltip');
+  const lines = state.members.map((m, i) => {
+    const busy = isBusy(i, year, month, d);
+    return `<span style="color:${COLORS[i]}">●</span> ${m.name}：${busy ? '❌ 有事' : '✅ 有空'}`;
+  });
+  tt.innerHTML = `<b>${month+1}/${d}</b><br>` + lines.join('<br>');
+  tt.style.display = 'block';
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const tt = document.getElementById('tooltip');
+  tt.style.left = (e.clientX + 14) + 'px';
+  tt.style.top  = (e.clientY - 10) + 'px';
+}
+function hideTooltip() {
+  document.getElementById('tooltip').style.display = 'none';
+}
+document.addEventListener('mousemove', (e) => {
+  const tt = document.getElementById('tooltip');
+  if (tt.style.display === 'block') moveTooltip(e);
+});
+
+// ── Summary ──
+function renderSummary() {
+  const { year, month } = state;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const list = document.getElementById('freeDatesList');
+  list.innerHTML = '';
+
+  const freeDays = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    if (freeCount(year, month, d) === 4) freeDays.push(d);
+  }
+
+  if (freeDays.length === 0) {
+    list.innerHTML = '<span class="no-free">本月尚無全員有空日期，請繼續標記</span>';
+    return;
+  }
+
+  // group consecutive days
+  const groups = [];
+  let start = freeDays[0], end = freeDays[0];
+  for (let i = 1; i < freeDays.length; i++) {
+    if (freeDays[i] === end + 1) { end = freeDays[i]; }
+    else { groups.push([start, end]); start = end = freeDays[i]; }
+  }
+  groups.push([start, end]);
+
+  groups.forEach(([s, e]) => {
+    const tag = document.createElement('div');
+    tag.className = 'free-tag';
+    tag.textContent = s === e ? `${month+1}/${s}` : `${month+1}/${s} – ${month+1}/${e}（${e-s+1}天）`;
+    list.appendChild(tag);
+  });
+}
+
+function changeMonth(delta) {
+  state.month += delta;
+  if (state.month > 11) { state.month = 0; state.year++; }
+  if (state.month < 0)  { state.month = 11; state.year--; }
+  save();
+  renderAll();
+}
+
+function renderAll() {
+  renderMembers();
+  renderCalendar();
+  renderSummary();
+}
+
+load();
+renderAll();
+</script>
+</body>
+</html>
