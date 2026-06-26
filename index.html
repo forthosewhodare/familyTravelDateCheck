@@ -5,617 +5,814 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>家庭旅遊日期規劃</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --bg: #f5f7fa;
-    --card: #ffffff;
-    --border: #e2e8f0;
-    --text: #1a202c;
-    --muted: #718096;
-    --primary: #4f46e5;
-    --primary-light: #eef2ff;
-    --free-all: #22c55e;
-    --free-most: #facc15;
-    --free-some: #f97316;
-    --busy-all: #ef4444;
-    --shadow: 0 2px 12px rgba(0,0,0,0.08);
-  }
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1a202c;
+  --muted: #718096;
+  --primary: #4f46e5;
+  --primary-light: #eef2ff;
+  --free-all: #22c55e;
+  --free-most: #facc15;
+  --free-some: #f97316;
+  --busy-all: #ef4444;
+  --shadow: 0 2px 14px rgba(0,0,0,0.09);
+}
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 24px 16px;
-  }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 20px 12px 40px;
+}
 
-  h1 {
-    text-align: center;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--primary);
-    margin-bottom: 4px;
-  }
-  .subtitle {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-bottom: 24px;
-  }
+h1 {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 2px;
+}
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+}
 
-  .main-layout {
-    max-width: 960px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: 20px;
-    align-items: start;
-  }
+/* ── Top member bar ── */
+.members-bar {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 1120px;
+  margin: 0 auto 16px;
+}
 
-  @media (max-width: 720px) {
-    .main-layout { grid-template-columns: 1fr; }
-  }
+.member-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 10px;
+  background: var(--card);
+  border-radius: 40px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  transition: all 0.18s;
+  user-select: none;
+  min-width: 110px;
+}
+.member-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+.member-chip.active {
+  border-color: var(--mc);
+  background: color-mix(in srgb, var(--mc) 8%, white);
+}
 
-  /* ── Members Panel ── */
-  .members-panel {
-    background: var(--card);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 20px;
-  }
+.chip-dot {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--mc);
+  flex-shrink: 0;
+}
 
-  .members-panel h2 {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 14px;
-    color: var(--text);
-  }
+.chip-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  width: 60px;
+  padding: 0;
+}
+.chip-name:focus { border-bottom: 1.5px dashed var(--mc); cursor: text; }
 
-  .member-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: all 0.18s;
-    user-select: none;
-  }
-  .member-item:hover { background: var(--bg); }
-  .member-item.active { border-color: var(--member-color); background: var(--primary-light); }
+.chip-count {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
 
-  .member-dot {
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: var(--member-color);
-  }
+.hint-bar {
+  text-align: center;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+}
+.hint-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
 
-  .member-name {
-    flex: 1;
-    font-size: 0.95rem;
-    font-weight: 500;
-    outline: none;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    width: 100%;
-    color: var(--text);
-  }
-  .member-name:focus {
-    cursor: text;
-    border-bottom: 1.5px dashed var(--member-color);
-  }
+/* ── Two-month layout ── */
+.calendars-wrap {
+  display: flex;
+  gap: 14px;
+  max-width: 1120px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
 
-  .member-count {
-    font-size: 0.78rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
+.cal-card {
+  flex: 1;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  min-width: 0;
+}
 
-  .selected-hint {
-    font-size: 0.82rem;
-    color: var(--primary);
-    font-weight: 600;
-    background: var(--primary-light);
-    padding: 6px 10px;
-    border-radius: 8px;
-    margin-top: 4px;
-    text-align: center;
-  }
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cal-title { font-size: 1.05rem; font-weight: 700; }
+.nav-btn {
+  background: var(--bg);
+  border: none;
+  border-radius: 8px;
+  width: 30px; height: 30px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-btn:hover { background: var(--primary-light); color: var(--primary); }
+.nav-spacer { width: 30px; }
 
-  .clear-btn {
-    width: 100%;
-    margin-top: 14px;
-    padding: 8px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    background: white;
-    color: var(--muted);
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.18s;
-  }
-  .clear-btn:hover { background: #fff5f5; border-color: #fca5a5; color: #ef4444; }
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin-bottom: 4px;
+}
+.cal-weekdays span {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 2px 0;
+}
+.cal-weekdays span:first-child { color: #ef4444; }
+.cal-weekdays span:last-child  { color: #3b82f6; }
 
-  /* ── Legend ── */
-  .legend {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  .legend-dot {
-    width: 12px; height: 12px;
-    border-radius: 3px;
-    flex-shrink: 0;
-  }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
 
-  /* ── Calendar Panel ── */
-  .calendar-panel {
-    background: var(--card);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 20px;
-  }
+.day-cell {
+  position: relative;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.13s, box-shadow 0.13s;
+  border: 2px solid transparent;
+  background: var(--bg);
+  min-width: 0;
+  padding: 3px 2px 4px;
+  height: 58px;
+  overflow: hidden;
+}
+.day-cell:hover { transform: scale(1.07); z-index: 5; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+.day-cell.empty { background: transparent; cursor: default; pointer-events: none; }
+.day-cell.today { border-color: var(--primary) !important; }
+.day-cell.sunday .day-num  { color: #ef4444; }
+.day-cell.saturday .day-num { color: #3b82f6; }
 
-  .cal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-  .cal-header h2 {
-    font-size: 1.15rem;
-    font-weight: 700;
-  }
-  .nav-btn {
-    background: var(--bg);
-    border: none;
-    border-radius: 8px;
-    width: 34px; height: 34px;
-    cursor: pointer;
-    font-size: 1.1rem;
-    transition: background 0.15s;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .nav-btn:hover { background: var(--primary-light); color: var(--primary); }
+.day-num {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 1;
+}
 
-  .cal-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-    margin-bottom: 6px;
-  }
-  .cal-weekdays span {
-    text-align: center;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 4px 0;
-  }
-  .cal-weekdays span:first-child { color: #ef4444; }
-  .cal-weekdays span:last-child { color: #3b82f6; }
+/* colour overlay by free count */
+.day-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.day-cell[data-free="4"]::before { background: var(--free-all);  opacity: 0.16; }
+.day-cell[data-free="3"]::before { background: var(--free-most); opacity: 0.20; }
+.day-cell[data-free="2"]::before { background: var(--free-some); opacity: 0.20; }
+.day-cell[data-free="1"]::before { background: var(--busy-all);  opacity: 0.16; }
+.day-cell[data-free="0"]::before { background: var(--busy-all);  opacity: 0.28; }
 
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
+/* green ring for all-free */
+.day-cell[data-free="4"] { box-shadow: 0 0 0 2px var(--free-all) inset; }
 
-  .day-cell {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.15s;
-    border: 2px solid transparent;
-    background: var(--bg);
-    min-width: 0;
-    padding: 2px;
-  }
-  .day-cell:hover { border-color: var(--primary); transform: scale(1.06); z-index: 2; }
-  .day-cell.empty { background: transparent; cursor: default; pointer-events: none; }
-  .day-cell.today { border-color: var(--primary) !important; }
-  .day-cell.sunday .day-num { color: #ef4444; }
-  .day-cell.saturday .day-num { color: #3b82f6; }
+/* reason text */
+.day-reason {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.1;
+  min-height: 14px;
+  z-index: 1;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  margin: 1px 0;
+  letter-spacing: 0.02em;
+}
 
-  .day-num {
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1;
-    z-index: 1;
-  }
+/* pip dots */
+.pip-row {
+  display: flex;
+  gap: 2px;
+  z-index: 1;
+}
+.pip {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  opacity: 0.28;
+  flex-shrink: 0;
+}
+.pip.busy { opacity: 1; }
 
-  /* availability overlay */
-  .day-cell::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 8px;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .day-cell[data-free="4"]::before  { background: var(--free-all);  opacity: 0.18; }
-  .day-cell[data-free="3"]::before  { background: var(--free-most); opacity: 0.22; }
-  .day-cell[data-free="2"]::before  { background: var(--free-some); opacity: 0.22; }
-  .day-cell[data-free="1"]::before  { background: var(--busy-all);  opacity: 0.18; }
-  .day-cell[data-free="0"]::before  { background: var(--busy-all);  opacity: 0.28; }
+/* ── Reason Popover ── */
+#reasonPopover {
+  position: fixed;
+  z-index: 1000;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+  padding: 14px 16px;
+  display: none;
+  min-width: 190px;
+  border: 1.5px solid var(--border);
+}
+#reasonPopover .pop-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+#reasonInput {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  letter-spacing: 0.05em;
+  text-align: center;
+  margin-bottom: 8px;
+  transition: border-color 0.15s;
+}
+#reasonInput:focus { border-color: var(--primary); }
+.pop-btns { display: flex; gap: 8px; }
+.pop-btn {
+  flex: 1;
+  padding: 6px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.pop-btn.confirm { background: var(--primary); color: white; }
+.pop-btn.confirm:hover { background: #4338ca; }
+.pop-btn.skip { background: var(--bg); color: var(--muted); }
+.pop-btn.skip:hover { background: var(--border); }
 
-  /* pip dots for who's busy */
-  .pip-row {
-    display: flex;
-    gap: 3px;
-    margin-top: 3px;
-    z-index: 1;
-  }
-  .pip {
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    opacity: 0.5;
-  }
-  .pip.busy { opacity: 1; }
+/* ── Controls below calendars ── */
+.controls-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  max-width: 1120px;
+  margin: 14px auto 0;
+}
+.clear-btn {
+  padding: 7px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--muted);
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.clear-btn:hover { background: #fff5f5; border-color: #fca5a5; color: #ef4444; }
 
-  /* free-all ring */
-  .day-cell[data-free="4"] {
-    box-shadow: 0 0 0 2px var(--free-all) inset;
-  }
+/* ── Legend ── */
+.legend-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 1120px;
+  margin: 12px auto 0;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.legend-dot {
+  width: 11px; height: 11px;
+  border-radius: 3px;
+}
 
-  /* ── Bottom summary ── */
-  .summary-panel {
-    background: var(--card);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 20px;
-    margin-top: 20px;
-    max-width: 960px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .summary-panel h2 {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 12px;
-    color: var(--free-all);
-  }
-  .free-dates-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .free-tag {
-    background: #dcfce7;
-    color: #166534;
-    border-radius: 8px;
-    padding: 4px 12px;
-    font-size: 0.85rem;
-    font-weight: 500;
-  }
-  .no-free { color: var(--muted); font-size: 0.9rem; }
+/* ── Summary ── */
+.summary-panel {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  margin: 18px auto 0;
+  max-width: 1120px;
+}
+.summary-panel h2 { font-size: 0.95rem; font-weight: 600; color: var(--free-all); margin-bottom: 10px; }
+.free-dates-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.free-tag {
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.no-free { color: var(--muted); font-size: 0.88rem; }
 
-  /* tooltip */
-  .tooltip {
-    position: fixed;
-    background: rgba(26,32,44,0.9);
-    color: white;
-    font-size: 0.78rem;
-    padding: 6px 10px;
-    border-radius: 8px;
-    pointer-events: none;
-    z-index: 999;
-    display: none;
-    white-space: nowrap;
-    line-height: 1.6;
-  }
+/* ── Tooltip ── */
+.tooltip {
+  position: fixed;
+  background: rgba(26,32,44,0.92);
+  color: white;
+  font-size: 0.78rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 999;
+  display: none;
+  white-space: nowrap;
+  line-height: 1.7;
+}
+
+@media (max-width: 680px) {
+  .calendars-wrap { flex-direction: column; }
+  .members-bar { gap: 8px; }
+  .member-chip { min-width: 90px; padding: 6px 10px 6px 8px; }
+}
 </style>
 </head>
 <body>
 
 <h1>🗓 家庭旅遊日期規劃</h1>
-<p class="subtitle">點選家人 → 在日曆上標記「有事」日期，綠色 = 全員有空！</p>
+<p class="subtitle">選擇成員 → 點日期標記「有事」並備註原因 → 綠色框 = 全員有空</p>
 
-<div class="main-layout">
-  <!-- Members -->
-  <div class="members-panel">
-    <h2>👨‍👩‍👧‍👦 家庭成員</h2>
-    <div id="memberList"></div>
-    <div class="selected-hint" id="selectedHint">← 請先選擇成員</div>
-    <button class="clear-btn" onclick="clearSelected()">🗑 清除選取成員的標記</button>
+<!-- Members chips -->
+<div class="members-bar" id="membersBar"></div>
 
-    <div class="legend">
-      <div class="legend-item"><div class="legend-dot" style="background:var(--free-all)"></div>全員有空</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--free-most)"></div>3人有空</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--free-some)"></div>2人有空</div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--busy-all)"></div>1人以下</div>
-    </div>
-  </div>
+<!-- Hint -->
+<div class="hint-bar"><span class="hint-pill" id="hintPill">← 請先選擇成員</span></div>
 
-  <!-- Calendar -->
-  <div class="calendar-panel">
-    <div class="cal-header">
-      <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
-      <h2 id="monthLabel"></h2>
-      <button class="nav-btn" onclick="changeMonth(1)">›</button>
-    </div>
-    <div class="cal-weekdays">
-      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-    </div>
-    <div class="cal-grid" id="calGrid"></div>
-  </div>
+<!-- Two calendars -->
+<div class="calendars-wrap">
+  <div class="cal-card" id="cal0"></div>
+  <div class="cal-card" id="cal1"></div>
 </div>
 
-<!-- Free dates summary -->
+<!-- Controls -->
+<div class="controls-row">
+  <button class="clear-btn" onclick="clearSelected()">🗑 清除選取成員本期標記</button>
+</div>
+
+<!-- Legend -->
+<div class="legend-row">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--free-all)"></div>全員有空</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--free-most)"></div>3人有空</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--free-some)"></div>2人有空</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--busy-all)"></div>1人以下</div>
+</div>
+
+<!-- Summary -->
 <div class="summary-panel">
-  <h2>✅ 全員共同有空日期</h2>
+  <h2>✅ 全員共同有空日期（本期）</h2>
   <div class="free-dates-list" id="freeDatesList"></div>
 </div>
 
+<!-- Reason Popover -->
+<div id="reasonPopover">
+  <div class="pop-title" id="popTitle">備註原因（最多4字）</div>
+  <input id="reasonInput" maxlength="4" placeholder="例：出差、考試" autocomplete="off"
+         onkeydown="if(event.key==='Enter')confirmReason(); if(event.key==='Escape')hidePopover()">
+  <div class="pop-btns">
+    <button class="pop-btn confirm" onclick="confirmReason()">確定</button>
+    <button class="pop-btn skip" onclick="skipReason()">略過</button>
+  </div>
+</div>
+
+<!-- Tooltip -->
 <div class="tooltip" id="tooltip"></div>
 
 <script>
 const COLORS = ['#f43f5e','#8b5cf6','#0ea5e9','#10b981'];
-const MEMBER_KEYS = ['m0','m1','m2','m3'];
 
 let state = {
   members: [
-    { name: '爸爸', busy: [] },
-    { name: '媽媽', busy: [] },
-    { name: '哥哥', busy: [] },
-    { name: '妹妹', busy: [] },
+    { name: '爸爸', busy: {} },
+    { name: '媽媽', busy: {} },
+    { name: '子璇', busy: {} },
+    { name: '子弘', busy: {} },
   ],
   selectedMember: null,
-  year: new Date().getFullYear(),
-  month: new Date().getMonth(), // 0-indexed
+  displayYear: new Date().getFullYear(),
+  displayMonth: new Date().getMonth(), // 0-indexed; shows this + next
 };
 
+// Pending action for popover
+let pendingBusy = null; // { memberIdx, y, m, d }
+
 function save() {
-  localStorage.setItem('familyTravel', JSON.stringify(state));
+  try { localStorage.setItem('familyTravel2', JSON.stringify(state)); } catch(e){}
 }
 function load() {
   try {
-    const d = localStorage.getItem('familyTravel');
+    const d = localStorage.getItem('familyTravel2');
     if (d) {
-      const parsed = JSON.parse(d);
-      // merge carefully
-      if (parsed.members) state.members = parsed.members;
-      if (parsed.year) state.year = parsed.year;
-      if (parsed.month !== undefined) state.month = parsed.month;
+      const p = JSON.parse(d);
+      if (p.members && p.members.length === 4) state.members = p.members;
+      if (p.displayYear) state.displayYear = p.displayYear;
+      if (p.displayMonth !== undefined) state.displayMonth = p.displayMonth;
     }
-  } catch(e) {}
+  } catch(e){}
 }
 
 function dateKey(y, m, d) {
   return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 }
-
-function isBusy(memberIdx, y, m, d) {
-  return state.members[memberIdx].busy.includes(dateKey(y, m, d));
+function isBusy(mi, y, m, d) {
+  return state.members[mi].busy[dateKey(y,m,d)] !== undefined;
 }
-
-function toggleBusy(memberIdx, y, m, d) {
-  const k = dateKey(y, m, d);
-  const arr = state.members[memberIdx].busy;
-  const idx = arr.indexOf(k);
-  if (idx === -1) arr.push(k);
-  else arr.splice(idx, 1);
-  save();
+function getReason(mi, y, m, d) {
+  return state.members[mi].busy[dateKey(y,m,d)] || '';
 }
-
 function freeCount(y, m, d) {
-  // returns how many members are FREE (not busy)
   return state.members.filter((_, i) => !isBusy(i, y, m, d)).length;
 }
 
-// ── Render Members ──
+// ── Members Bar ──
 function renderMembers() {
-  const el = document.getElementById('memberList');
-  el.innerHTML = '';
+  const bar = document.getElementById('membersBar');
+  bar.innerHTML = '';
+
+  const { displayYear: yr, displayMonth: mo } = state;
+  const mo2 = (mo + 1) % 12;
+  const yr2 = mo === 11 ? yr + 1 : yr;
+  const prefix1 = `${yr}-${String(mo+1).padStart(2,'0')}`;
+  const prefix2 = `${yr2}-${String(mo2+1).padStart(2,'0')}`;
+
   state.members.forEach((mem, i) => {
-    const busy = mem.busy.filter(k => k.startsWith(`${state.year}-${String(state.month+1).padStart(2,'0')}`)).length;
-    const div = document.createElement('div');
-    div.className = 'member-item' + (state.selectedMember === i ? ' active' : '');
-    div.style.setProperty('--member-color', COLORS[i]);
-    div.innerHTML = `
-      <div class="member-dot"></div>
-      <input class="member-name" value="${mem.name}"
-        title="點兩下編輯名字"
-        readonly
+    const busyCount = Object.keys(mem.busy)
+      .filter(k => k.startsWith(prefix1) || k.startsWith(prefix2)).length;
+    const chip = document.createElement('div');
+    chip.className = 'member-chip' + (state.selectedMember === i ? ' active' : '');
+    chip.style.setProperty('--mc', COLORS[i]);
+    chip.innerHTML = `
+      <div class="chip-dot"></div>
+      <input class="chip-name" value="${mem.name}" readonly
+        title="雙擊可改名"
         ondblclick="this.removeAttribute('readonly');this.focus()"
-        onblur="renameMember(${i}, this.value); this.setAttribute('readonly','')"
-        onkeydown="if(event.key==='Enter'){this.blur()}"
-      />
-      <span class="member-count">${busy > 0 ? busy+'天' : ''}</span>
+        onblur="renameMember(${i},this.value);this.setAttribute('readonly','')"
+        onkeydown="if(event.key==='Enter')this.blur()"
+      >
+      <span class="chip-count">${busyCount > 0 ? busyCount+'天' : ''}</span>
     `;
-    div.addEventListener('click', (e) => {
+    chip.addEventListener('click', e => {
       if (e.target.tagName === 'INPUT') return;
       selectMember(i);
     });
-    el.appendChild(div);
+    bar.appendChild(chip);
   });
 
-  const hint = document.getElementById('selectedHint');
+  const hint = document.getElementById('hintPill');
   if (state.selectedMember !== null) {
     const m = state.members[state.selectedMember];
     hint.textContent = `正在標記：${m.name}`;
     hint.style.background = COLORS[state.selectedMember] + '22';
     hint.style.color = COLORS[state.selectedMember];
+    hint.style.border = `1.5px solid ${COLORS[state.selectedMember]}55`;
   } else {
     hint.textContent = '← 請先選擇成員';
     hint.style.background = '';
     hint.style.color = '';
+    hint.style.border = '';
   }
 }
 
 function selectMember(i) {
   state.selectedMember = (state.selectedMember === i) ? null : i;
-  renderMembers();
+  renderAll();
 }
-
 function renameMember(i, name) {
   state.members[i].name = name.trim() || `成員${i+1}`;
   save();
-  renderMembers();
+  renderAll();
 }
 
-function clearSelected() {
-  if (state.selectedMember === null) return alert('請先選擇要清除的成員');
-  const name = state.members[state.selectedMember].name;
-  if (!confirm(`確定清除「${name}」本月所有標記？`)) return;
-  const prefix = `${state.year}-${String(state.month+1).padStart(2,'0')}`;
-  state.members[state.selectedMember].busy =
-    state.members[state.selectedMember].busy.filter(k => !k.startsWith(prefix));
+// ── Render one calendar ──
+function renderOneCalendar(containerId, year, month, showPrevNav, showNextNav) {
+  const container = document.getElementById(containerId);
+  const today = new Date();
+  const isThisMonth = today.getFullYear() === year && today.getMonth() === month;
+
+  const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+  let html = `<div class="cal-header">`;
+  if (showPrevNav)
+    html += `<button class="nav-btn" onclick="changeMonth(-1)">‹</button>`;
+  else
+    html += `<div class="nav-spacer"></div>`;
+
+  html += `<span class="cal-title">${year} 年 ${monthNames[month]}</span>`;
+
+  if (showNextNav)
+    html += `<button class="nav-btn" onclick="changeMonth(1)">›</button>`;
+  else
+    html += `<div class="nav-spacer"></div>`;
+
+  html += `</div>`;
+  html += `<div class="cal-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>`;
+  html += `<div class="cal-grid" id="grid-${year}-${month}">`;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) html += `<div class="day-cell empty"></div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = new Date(year, month, d).getDay();
+    const free = freeCount(year, month, d);
+    const isToday = isThisMonth && today.getDate() === d;
+
+    // Reason from selected member
+    let reasonText = '';
+    if (state.selectedMember !== null && isBusy(state.selectedMember, year, month, d)) {
+      reasonText = getReason(state.selectedMember, year, month, d);
+    }
+
+    let cls = 'day-cell';
+    if (dow === 0) cls += ' sunday';
+    if (dow === 6) cls += ' saturday';
+    if (isToday) cls += ' today';
+
+    html += `<div class="${cls}" data-free="${free}" data-d="${d}" data-y="${year}" data-m="${month}">`;
+    html += `<div class="day-num">${d}</div>`;
+    html += `<div class="day-reason">${reasonText}</div>`;
+    html += `<div class="pip-row">`;
+    state.members.forEach((_, i) => {
+      const busy = isBusy(i, year, month, d);
+      html += `<div class="pip${busy?' busy':''}" style="background:${COLORS[i]}"></div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  html += `</div>`;
+  container.innerHTML = html;
+
+  // Attach events
+  container.querySelectorAll('.day-cell:not(.empty)').forEach(cell => {
+    cell.addEventListener('click', () => {
+      handleDayClick(
+        parseInt(cell.dataset.d),
+        parseInt(cell.dataset.y),
+        parseInt(cell.dataset.m),
+        cell
+      );
+    });
+    cell.addEventListener('mouseenter', e => showTooltip(e, cell));
+    cell.addEventListener('mouseleave', hideTooltip);
+  });
+}
+
+function renderCalendars() {
+  const { displayYear: yr, displayMonth: mo } = state;
+  const mo2 = (mo + 1) % 12;
+  const yr2 = mo === 11 ? yr + 1 : yr;
+  renderOneCalendar('cal0', yr, mo, true, false);
+  renderOneCalendar('cal1', yr2, mo2, false, true);
+}
+
+// ── Day click ──
+function handleDayClick(d, y, m, cellEl) {
+  if (state.selectedMember === null) {
+    alert('請先在上方選擇要標記的家人 ☝️');
+    return;
+  }
+  const mi = state.selectedMember;
+  const k = dateKey(y, m, d);
+  if (state.members[mi].busy[k] !== undefined) {
+    // Already busy → remove
+    delete state.members[mi].busy[k];
+    save();
+    renderAll();
+  } else {
+    // New → show reason popover
+    pendingBusy = { mi, y, m, d };
+    showReasonPopover(cellEl, y, m, d);
+  }
+}
+
+// ── Reason Popover ──
+function showReasonPopover(cellEl, y, m, d) {
+  const rect = cellEl.getBoundingClientRect();
+  const pop = document.getElementById('reasonPopover');
+  const mo = m + 1;
+
+  document.getElementById('popTitle').textContent =
+    `${mo}/${d} 備註原因（最多4字）`;
+
+  let left = rect.left + window.scrollX;
+  let top  = rect.bottom + window.scrollY + 6;
+  if (left + 200 > window.innerWidth + window.scrollX) left = rect.right + window.scrollX - 200;
+  if (top + 120 > window.innerHeight + window.scrollY) top = rect.top + window.scrollY - 126;
+
+  pop.style.left = Math.max(6, left) + 'px';
+  pop.style.top  = Math.max(6, top)  + 'px';
+  pop.style.display = 'block';
+
+  const input = document.getElementById('reasonInput');
+  input.value = '';
+  setTimeout(() => input.focus(), 30);
+}
+
+function confirmReason() {
+  if (!pendingBusy) return;
+  const { mi, y, m, d } = pendingBusy;
+  const reason = document.getElementById('reasonInput').value.trim().slice(0, 4);
+  state.members[mi].busy[dateKey(y, m, d)] = reason;
+  pendingBusy = null;
+  hidePopover();
   save();
   renderAll();
 }
 
-// ── Render Calendar ──
-function renderCalendar() {
-  const { year, month } = state;
-  document.getElementById('monthLabel').textContent = `${year} 年 ${month+1} 月`;
-
-  const grid = document.getElementById('calGrid');
-  grid.innerHTML = '';
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month+1, 0).getDate();
-  const today = new Date();
-  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
-
-  // empty cells
-  for (let i = 0; i < firstDay; i++) {
-    const blank = document.createElement('div');
-    blank.className = 'day-cell empty';
-    grid.appendChild(blank);
-  }
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dayOfWeek = new Date(year, month, d).getDay();
-    const free = freeCount(year, month, d);
-    const cell = document.createElement('div');
-    cell.className = 'day-cell';
-    if (dayOfWeek === 0) cell.classList.add('sunday');
-    if (dayOfWeek === 6) cell.classList.add('saturday');
-    if (isCurrentMonth && today.getDate() === d) cell.classList.add('today');
-    cell.dataset.free = free;
-
-    const numEl = document.createElement('div');
-    numEl.className = 'day-num';
-    numEl.textContent = d;
-    cell.appendChild(numEl);
-
-    // pip row
-    const pipRow = document.createElement('div');
-    pipRow.className = 'pip-row';
-    state.members.forEach((_, i) => {
-      const pip = document.createElement('div');
-      pip.className = 'pip' + (isBusy(i, year, month, d) ? ' busy' : '');
-      pip.style.background = COLORS[i];
-      pipRow.appendChild(pip);
-    });
-    cell.appendChild(pipRow);
-
-    cell.addEventListener('click', () => handleDayClick(d, cell));
-    cell.addEventListener('mouseenter', (e) => showTooltip(e, d));
-    cell.addEventListener('mouseleave', hideTooltip);
-
-    grid.appendChild(cell);
-  }
-}
-
-function handleDayClick(d, cell) {
-  if (state.selectedMember === null) {
-    alert('請先在左側選擇要標記的家人 👈');
-    return;
-  }
-  toggleBusy(state.selectedMember, state.year, state.month, d);
+function skipReason() {
+  if (!pendingBusy) return;
+  const { mi, y, m, d } = pendingBusy;
+  state.members[mi].busy[dateKey(y, m, d)] = '';
+  pendingBusy = null;
+  hidePopover();
+  save();
   renderAll();
 }
 
-function showTooltip(e, d) {
-  const { year, month } = state;
-  const tt = document.getElementById('tooltip');
-  const lines = state.members.map((m, i) => {
-    const busy = isBusy(i, year, month, d);
-    return `<span style="color:${COLORS[i]}">●</span> ${m.name}：${busy ? '❌ 有事' : '✅ 有空'}`;
+function hidePopover() {
+  document.getElementById('reasonPopover').style.display = 'none';
+  pendingBusy = null;
+}
+
+// Close popover on outside click
+document.addEventListener('click', e => {
+  const pop = document.getElementById('reasonPopover');
+  if (pop.style.display === 'block' && !pop.contains(e.target)) {
+    // Don't close if clicking a day cell (that handles itself)
+    if (!e.target.closest('.day-cell')) hidePopover();
+  }
+});
+
+// ── Clear ──
+function clearSelected() {
+  if (state.selectedMember === null) { alert('請先選擇要清除的成員'); return; }
+  const { displayYear: yr, displayMonth: mo } = state;
+  const mo2 = (mo + 1) % 12;
+  const yr2 = mo === 11 ? yr + 1 : yr;
+  const prefix1 = `${yr}-${String(mo+1).padStart(2,'0')}`;
+  const prefix2 = `${yr2}-${String(mo2+1).padStart(2,'0')}`;
+  const name = state.members[state.selectedMember].name;
+  if (!confirm(`確定清除「${name}」本期所有標記？`)) return;
+  const busy = state.members[state.selectedMember].busy;
+  Object.keys(busy).forEach(k => {
+    if (k.startsWith(prefix1) || k.startsWith(prefix2)) delete busy[k];
   });
-  tt.innerHTML = `<b>${month+1}/${d}</b><br>` + lines.join('<br>');
+  save();
+  renderAll();
+}
+
+// ── Change month ──
+function changeMonth(delta) {
+  state.displayMonth += delta;
+  if (state.displayMonth > 11) { state.displayMonth = 0; state.displayYear++; }
+  if (state.displayMonth < 0)  { state.displayMonth = 11; state.displayYear--; }
+  save();
+  renderAll();
+}
+
+// ── Tooltip ──
+function showTooltip(e, cell) {
+  const d = parseInt(cell.dataset.d);
+  const y = parseInt(cell.dataset.y);
+  const m = parseInt(cell.dataset.m);
+  const tt = document.getElementById('tooltip');
+  const lines = state.members.map((mem, i) => {
+    const busy = isBusy(i, y, m, d);
+    const reason = busy ? getReason(i, y, m, d) : '';
+    const label = busy ? `❌ 有事${reason ? '：' + reason : ''}` : '✅ 有空';
+    return `<span style="color:${COLORS[i]}">●</span> ${mem.name}：${label}`;
+  });
+  tt.innerHTML = `<b>${m+1}/${d}</b><br>` + lines.join('<br>');
   tt.style.display = 'block';
-  moveTooltip(e);
+  posTooltip(e);
 }
-function moveTooltip(e) {
+function posTooltip(e) {
   const tt = document.getElementById('tooltip');
-  tt.style.left = (e.clientX + 14) + 'px';
-  tt.style.top  = (e.clientY - 10) + 'px';
+  let x = e.clientX + 14, y = e.clientY - 10;
+  if (x + 180 > window.innerWidth) x = e.clientX - 185;
+  tt.style.left = x + 'px';
+  tt.style.top  = y + 'px';
 }
-function hideTooltip() {
-  document.getElementById('tooltip').style.display = 'none';
-}
-document.addEventListener('mousemove', (e) => {
-  const tt = document.getElementById('tooltip');
-  if (tt.style.display === 'block') moveTooltip(e);
+function hideTooltip() { document.getElementById('tooltip').style.display = 'none'; }
+document.addEventListener('mousemove', e => {
+  if (document.getElementById('tooltip').style.display === 'block') posTooltip(e);
 });
 
 // ── Summary ──
 function renderSummary() {
-  const { year, month } = state;
-  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const { displayYear: yr, displayMonth: mo } = state;
+  const mo2 = (mo + 1) % 12;
+  const yr2 = mo === 11 ? yr + 1 : yr;
+
   const list = document.getElementById('freeDatesList');
   list.innerHTML = '';
 
   const freeDays = [];
-  for (let d = 1; d <= daysInMonth; d++) {
-    if (freeCount(year, month, d) === 4) freeDays.push(d);
-  }
+
+  [[ yr, mo ], [ yr2, mo2 ]].forEach(([y, m]) => {
+    const days = new Date(y, m+1, 0).getDate();
+    for (let d = 1; d <= days; d++) {
+      if (freeCount(y, m, d) === 4) freeDays.push({ y, m, d });
+    }
+  });
 
   if (freeDays.length === 0) {
-    list.innerHTML = '<span class="no-free">本月尚無全員有空日期，請繼續標記</span>';
+    list.innerHTML = '<span class="no-free">本期尚無全員有空日期，請繼續標記</span>';
     return;
   }
 
-  // group consecutive days
+  // Group consecutive
   const groups = [];
-  let start = freeDays[0], end = freeDays[0];
+  let gs = freeDays[0], ge = freeDays[0];
+  const same = (a, b) => {
+    const dateA = new Date(a.y, a.m, a.d), dateB = new Date(b.y, b.m, b.d);
+    return (dateB - dateA) === 86400000;
+  };
   for (let i = 1; i < freeDays.length; i++) {
-    if (freeDays[i] === end + 1) { end = freeDays[i]; }
-    else { groups.push([start, end]); start = end = freeDays[i]; }
+    if (same(ge, freeDays[i])) { ge = freeDays[i]; }
+    else { groups.push([gs, ge]); gs = ge = freeDays[i]; }
   }
-  groups.push([start, end]);
+  groups.push([gs, ge]);
 
   groups.forEach(([s, e]) => {
     const tag = document.createElement('div');
     tag.className = 'free-tag';
-    tag.textContent = s === e ? `${month+1}/${s}` : `${month+1}/${s} – ${month+1}/${e}（${e-s+1}天）`;
+    if (s.y === e.y && s.m === e.m && s.d === e.d) {
+      tag.textContent = `${s.m+1}/${s.d}`;
+    } else {
+      const days = Math.round((new Date(e.y,e.m,e.d) - new Date(s.y,s.m,s.d)) / 86400000) + 1;
+      const sameMonth = s.y === e.y && s.m === e.m;
+      tag.textContent = sameMonth
+        ? `${s.m+1}/${s.d}–${e.d}（${days}天）`
+        : `${s.m+1}/${s.d} – ${e.m+1}/${e.d}（${days}天）`;
+    }
     list.appendChild(tag);
   });
 }
 
-function changeMonth(delta) {
-  state.month += delta;
-  if (state.month > 11) { state.month = 0; state.year++; }
-  if (state.month < 0)  { state.month = 11; state.year--; }
-  save();
-  renderAll();
-}
-
+// ── Main render ──
 function renderAll() {
   renderMembers();
-  renderCalendar();
+  renderCalendars();
   renderSummary();
 }
 
